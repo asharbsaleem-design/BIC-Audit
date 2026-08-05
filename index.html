@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Invisible Ceiling Audit | Breaking Invisible Ceilings</title>
+<meta name="description" content="Find your ceiling. Name your pattern. Start the shift. A five-domain audit for capable people who feel held back.">
+<style>
+  :root {
+    --navy: #1B2A4A;
+    --navy-light: #263a63;
+    --gold: #C9A961;
+    --gold-light: #ddc487;
+    --cream: #F7F2E7;
+    --ink: #23283a;
+    --muted: #6b6f7d;
+    --line: #eee6d6;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+  button { font-family: inherit; cursor: pointer; }
+
+  button:focus-visible,
+  .dot:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  #app {
+    max-width: 640px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------------- PROGRESS ---------------- */
+  .progress-wrap {
+    padding: 24px 28px 0 28px;
+    display: none;
+  }
+  .progress-wrap.show { display: block; }
+  .progress-track {
+    position: relative;
+    height: 0;
+    border-top: 3px solid #e7ded0;
+  }
+  .progress-fill {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    height: 0;
+    border-top: 3px solid var(--gold);
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+  .progress-label {
+    margin-top: 12px;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* ---------------- SCREENS ---------------- */
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 40px 28px 48px 28px;
+    animation: fadein 0.45s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen { animation: none; }
+    .progress-fill { transition: none; }
+  }
+
+  .navy-screen {
+    background: var(--navy);
+    color: var(--cream);
+    min-height: 100vh;
+    justify-content: center;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    padding: 6px 14px;
+    text-transform: uppercase;
+    align-self: flex-start;
+    border-radius: 2px;
+  }
+  .navy-screen .badge { margin-bottom: 22px; }
+
+  h1.hero {
+    font-size: 32px;
+    line-height: 1.18;
+    margin: 28px 0 18px 0;
+    font-weight: 700;
+  }
+  h1.hero .gold { color: var(--gold); }
+
+  .hero-sub {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: var(--gold-light);
+    font-size: 16px;
+    line-height: 1.55;
+    max-width: 460px;
+    margin: 0 0 34px 0;
+  }
+
+  .meta-line {
+    font-size: 12px;
+    color: #b9c0d4;
+    letter-spacing: 0.5px;
+    margin-bottom: 34px;
+  }
+  .meta-line b { color: var(--cream); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 15px 26px;
+    border-radius: 2px;
+    align-self: flex-start;
+    letter-spacing: 0.3px;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-gold:active { transform: scale(0.98); }
+
+  .footer-note {
+    margin-top: auto;
+    padding-top: 40px;
+    font-size: 11px;
+    color: #8993ac;
+    letter-spacing: 0.5px;
+  }
+  .footer-note b { color: #cfd3de; }
+
+  /* ---------------- CONTEXT SCREEN ---------------- */
+  .q-kicker {
+    font-family: Georgia, serif;
+    font-style: italic;
+    color: #8a7a4d;
+    font-size: 13px;
+    margin: 8px 0 2px 0;
+  }
+  h2.q-title {
+    font-size: 24px;
+    margin: 0 0 18px 0;
+    color: var(--navy);
+  }
+  .context-body p {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink);
+    max-width: 520px;
+  }
+  .domain-list {
+    margin: 22px 0 6px 0;
+  }
+  .domain-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .domain-item:last-child { border-bottom: 1px solid var(--line); }
+  .domain-num {
+    flex: 0 0 26px;
+    font-family: Georgia, serif;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .domain-item-text b { display: block; color: var(--navy); font-size: 14px; margin-bottom: 2px; }
+  .domain-item-text span { font-size: 13px; color: var(--muted); }
+
+  /* ---------------- QUESTION SCREENS ---------------- */
+  .statement-block {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .statement-block:first-of-type { border-top: 1px solid var(--line); }
+
+  .statement-text {
+    font-size: 14.5px;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .scale-key {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #a3a7b3;
+    margin-bottom: 6px;
+    padding: 0 2px;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dot {
+    flex: 1;
+    height: 40px;
+    border-radius: 4px;
+    border: 1.5px solid #d9d2c0;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--navy);
+    font-weight: 600;
+    transition: all 0.12s ease;
+  }
+  .dot:hover { border-color: var(--gold); }
+  .dot.selected {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--gold-light);
+  }
+
+  .nav-row {
+    margin-top: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-next {
+    background: var(--navy);
+    color: var(--cream);
+    border: none;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 14px 24px;
+    border-radius: 2px;
+    letter-spacing: 0.3px;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .btn-next.enabled { opacity: 1; pointer-events: auto; }
+  .btn-next:hover.enabled { background: var(--navy-light); }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 8px 0;
+  }
+  .btn-back:hover { color: var(--navy); }
+
+  /* ---------------- EMAIL SCREEN ---------------- */
+  input[type="email"] {
+    width: 100%;
+    font-size: 16px;
+    padding: 14px 16px;
+    border: 1.5px solid #d9d2c0;
+    border-radius: 2px;
+    margin: 20px 0 8px 0;
+    font-family: inherit;
+    background: #fff;
+    color: var(--ink);
+  }
+  input[type="email"]:focus { border-color: var(--gold); outline: none; }
+  .privacy-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 26px;
+  }
+  .form-error {
+    font-size: 12.5px;
+    color: #9a3b2f;
+    margin: -2px 0 14px 0;
+    display: none;
+  }
+  .form-error.show { display: block; }
+
+  /* ---------------- RESULTS ---------------- */
+  .result-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .score-display {
+    font-size: 15px;
+    color: #b9c0d4;
+    margin-bottom: 4px;
+  }
+  .score-display b { color: var(--cream); font-size: 22px; }
+  .tier-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--gold-light);
+    padding: 4px 10px;
+    margin: 10px 0 4px 0;
+  }
+
+  h1.archetype-title {
+    font-size: 28px;
+    margin: 10px 0 14px 0;
+    color: var(--cream);
+  }
+  .archetype-desc {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #dfe2ea;
+    max-width: 470px;
+    margin-bottom: 26px;
+  }
+
+  .breakdown-box { margin-bottom: 24px; }
+  .breakdown-row {
+    padding: 14px 0;
+    border-top: 1px solid #364569;
+  }
+  .breakdown-row.action-row { border-bottom: 1px solid #364569; }
+  .breakdown-label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .breakdown-label.strength { color: #8fd4b0; }
+  .breakdown-label.blindspot { color: #e0a45f; }
+  .breakdown-label.action { color: var(--gold); }
+  .breakdown-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #dfe2ea;
+    margin: 0;
+    max-width: 470px;
+  }
+
+  .arise-strip {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 26px;
+  }
+  .arise-letter {
+    flex: 1;
+    text-align: center;
+    padding: 10px 4px;
+    border: 1px solid #364569;
+  }
+  .arise-letter .l {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 16px;
+    display: block;
+  }
+  .arise-letter .w {
+    font-size: 8.5px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #b9c0d4;
+    display: block;
+    margin-top: 3px;
+  }
+
+  .cta-box {
+    border: 1.5px solid var(--gold);
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+  .cta-box h3 {
+    font-family: Georgia, serif;
+    color: var(--gold);
+    font-size: 15.5px;
+    margin: 0 0 9px 0;
+  }
+  .cta-box p {
+    color: #dfe2ea;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 0 0 15px 0;
+  }
+
+  .retake-link {
+    font-size: 12.5px;
+    color: #8993ac;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    align-self: flex-start;
+  }
+  .retake-link:hover { color: var(--cream); }
+
+  @media (max-width: 480px) {
+    .screen { padding: 32px 20px 40px 20px; }
+    h1.hero { font-size: 26px; }
+    .dots { gap: 5px; }
+    .dot { height: 38px; font-size: 12px; }
+    .arise-strip { flex-wrap: wrap; }
+    .arise-letter { flex: 1 1 30%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">Domain 1 of 5</div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen navy-screen active" id="screen-intro">
+    <span class="badge">Diagnostic &middot; Founding Series</span>
+    <h1 class="hero">The Invisible<br><span class="gold">Ceiling</span> Audit</h1>
+    <p class="hero-sub">Find your ceiling. Name your pattern. Start the shift. You work hard, you deliver, you're capable, so why does it feel like something keeps holding you back?</p>
+    <div class="meta-line"><b>7 minutes</b> &middot; <b>25 statements</b> &middot; your archetype at the end</div>
+    <button class="btn-gold" id="btnStart">Start the Audit &rarr;</button>
+    <div class="footer-note">FROM THE MAKER OF <b>BREAKING INVISIBLE CEILINGS</b> &middot; ASHAR SALEEM</div>
+  </div>
+
+  <!-- CONTEXT -->
+  <div class="screen" id="screen-context">
+    <div class="q-kicker">Before you start</div>
+    <h2 class="q-title">What Is an Invisible Ceiling?</h2>
+    <div class="context-body">
+      <p>An invisible ceiling is not a glass ceiling. A glass ceiling is external, imposed on you by systems, bias, or other people. An invisible ceiling is something you've built yourself, often without knowing it.</p>
+      <p>It's the story you tell about what you're allowed to want. The habit of staying quiet when you should speak. The deference you show when you should lead. Invisible ceilings don't feel like limits. They feel like personality, like "just who you are." That's what makes them so hard to see, and so important to name.</p>
+      <p>This audit measures five domains where invisible ceilings show up most reliably:</p>
+    </div>
+    <div class="domain-list" id="domainList"></div>
+    <div class="nav-row" style="justify-content:flex-start;">
+      <button class="btn-gold" id="btnBeginQuestions">Begin Domain 1 &rarr;</button>
+    </div>
+  </div>
+
+  <!-- QUESTION SCREENS -->
+  <div class="screen" id="screen-questions">
+    <span class="badge" id="qBadge" style="background:var(--navy); color:var(--gold);">Domain 1 of 5</span>
+    <div class="q-kicker" id="qKicker"></div>
+    <h2 class="q-title" id="qTitle"></h2>
+    <div id="qStatements"></div>
+    <div class="nav-row">
+      <button class="btn-back" id="btnBack">&larr; Back</button>
+      <button class="btn-next" id="btnNext">Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- EMAIL CAPTURE -->
+  <div class="screen" id="screen-email">
+    <div class="q-kicker">One last thing</div>
+    <h2 class="q-title">Where should we send your results?</h2>
+    <p style="font-size:14.5px; color:var(--muted); line-height:1.55; max-width:440px;">Your Ceiling Score and archetype are ready. Enter your email to see them.</p>
+    <form id="emailForm">
+      <input type="email" id="emailInput" placeholder="you@company.com" required autocomplete="email">
+      <div class="form-error" id="emailError">Enter a valid email to continue.</div>
+      <p class="privacy-note">We'll also send occasional insights from Breaking Invisible Ceilings. Unsubscribe anytime.</p>
+      <button type="submit" class="btn-next enabled" style="align-self:flex-start;">See My Results &rarr;</button>
+    </form>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen navy-screen" id="screen-results">
+    <div class="result-eyebrow">Your Ceiling Score</div>
+    <div class="score-display">Total score: <b id="scoreOut">0</b> / 125</div>
+    <div class="tier-tag" id="tierTag"></div>
+    <h1 class="archetype-title" id="archetypeTitle"></h1>
+    <p class="archetype-desc" id="archetypeDesc"></p>
+
+    <div class="breakdown-box" id="breakdownBox">
+      <div class="breakdown-row">
+        <span class="breakdown-label strength">Your strongest domain: <span id="strengthSection"></span></span>
+        <p class="breakdown-text" id="strengthText"></p>
+      </div>
+      <div class="breakdown-row">
+        <span class="breakdown-label blindspot">Your blindspot: <span id="blindspotSection"></span></span>
+        <p class="breakdown-text" id="blindspotText"></p>
+      </div>
+      <div class="breakdown-row action-row">
+        <span class="breakdown-label action">Try this week</span>
+        <p class="breakdown-text" id="actionText"></p>
+      </div>
+    </div>
+
+    <div class="arise-strip">
+      <div class="arise-letter"><span class="l">A</span><span class="w">Acknowledge</span></div>
+      <div class="arise-letter"><span class="l">R</span><span class="w">Reflect</span></div>
+      <div class="arise-letter"><span class="l">I</span><span class="w">Identify</span></div>
+      <div class="arise-letter"><span class="l">S</span><span class="w">Shift</span></div>
+      <div class="arise-letter"><span class="l">E</span><span class="w">Elevate</span></div>
+    </div>
+
+    <div class="cta-box">
+      <h3>You've Named Your Ceiling. Now Break It.</h3>
+      <p>Visit Breaking Invisible Ceilings for the book, coaching, and the community built around the ARISE framework.</p>
+      <button class="btn-gold" id="btnCta" style="padding:12px 22px; font-size:13.5px;">Visit Breaking Invisible Ceilings &rarr;</button>
+    </div>
+
+    <button class="retake-link" id="btnRetake">Retake the audit</button>
+  </div>
+
+</div>
+
+<script>
+(function () {
+
+  var SITE_URL = "https://www.breakinginvisibleceilings.com";
+  var LEAD_ENDPOINT = "https://formspree.io/f/xnpaakjz";
+
+  var DOMAINS = [
+    {
+      key: "selfPerception",
+      title: "Self-Perception",
+      kicker: "How you see yourself and what you believe you're allowed to have",
+      statements: [
+        "I believe I am as capable as the people who have achieved what I want.",
+        "I feel I deserve the opportunities, recognition, and rewards I am working toward.",
+        "I do not dismiss my accomplishments or attribute my success to luck.",
+        "I hold an image of myself as someone who leads, influences, and is taken seriously.",
+        "When I imagine my future, I see myself at a level beyond where I am today."
+      ]
+    },
+    {
+      key: "communication",
+      title: "Communication & Visibility",
+      kicker: "How you speak up, show up, and take up space",
+      statements: [
+        "I share my ideas and opinions in meetings, even when I am not sure they are perfect.",
+        "I advocate for my own work and ensure the right people know what I contribute.",
+        "I ask for what I want (promotions, opportunities, resources) directly and clearly.",
+        "I am comfortable disagreeing with authority figures when I believe I am right.",
+        "I take credit for my contributions rather than deflecting or minimizing them."
+      ]
+    },
+    {
+      key: "relationships",
+      title: "Relationships & Environment",
+      kicker: "Who surrounds you and how that shapes your ceiling",
+      statements: [
+        "The people I spend the most time with challenge me and raise my standards.",
+        "I have mentors or advisors who have achieved what I am working toward.",
+        "My environment supports growth. It does not reinforce staying where I am.",
+        "I actively seek relationships with people who are further ahead than I am.",
+        "I have removed or reduced relationships that pull me toward my old ceiling."
+      ]
+    },
+    {
+      key: "career",
+      title: "Career & Ambition",
+      kicker: "How you define success and whether you're actually pursuing it",
+      statements: [
+        "I know clearly what I am working toward in my career in the next three years.",
+        "I am taking visible, consistent steps toward my professional goals right now.",
+        "I raise my hand for stretch assignments, leadership roles, and new challenges.",
+        "I do not let fear of failure or judgment stop me from pursuing what I want.",
+        "I define my success by my own criteria, not by what others expect of me."
+      ]
+    },
+    {
+      key: "permission",
+      title: "Internal Permission",
+      kicker: "Whether you've given yourself permission to want more",
+      statements: [
+        "I allow myself to want more without guilt, shame, or the need to justify it.",
+        "I do not wait for someone else to tell me I am ready before I take the next step.",
+        "I believe my background, upbringing, or past does not define my ceiling.",
+        "I do not shrink my ambitions to make others more comfortable.",
+        "I act from a belief that I am allowed to outgrow my current situation."
+      ]
+    }
+  ];
+
+  var TIERS = [
+    { min: 100, max: 125, title: "Low Ceiling", desc: "You've done significant inner work. Your ceiling is thin. Focus on the domain with the lowest score." },
+    { min: 70, max: 99, title: "Mid Ceiling", desc: "You have real momentum, but at least one domain is holding you back. Review your lowest domain closely." },
+    { min: 0, max: 69, title: "High Ceiling", desc: "Your ceiling is visible across multiple domains. This is your starting point, not your permanent address." }
+  ];
+
+  var ARCHETYPES = {
+    silentExpert: {
+      title: "The Silent Expert",
+      pair: ["communication", "permission"],
+      desc: "High capability, low visibility. You do exceptional work but struggle to advocate for yourself. You wait to be noticed rather than ensuring you are seen. Your ceiling is not a skill gap. It is a visibility gap."
+    },
+    approvalSeeker: {
+      title: "The Approval Seeker",
+      pair: ["permission", "selfPerception"],
+      desc: "Talented but dependent on external validation. You check whether others think you are ready before you act, and delay decisions until you have consensus. Your ceiling is permission. You keep waiting for someone else to give it."
+    },
+    comfortableOvercapper: {
+      title: "The Comfortable Overcapper",
+      pair: ["career", "relationships"],
+      desc: "Quietly settled at your current level. You've built identity around your current role, lifestyle, or reputation. Change carries risk, staying is familiar. Your ceiling is not ambition. It is comfort dressed up as contentment."
+    },
+    almostThere: {
+      title: "The Almost-There",
+      pair: null,
+      desc: "Close, but one domain is dragging everything else. You're moving, visible, growing, but something specific keeps resetting you. Your ceiling is thin but stubborn."
+    }
+  };
+
+  var DOMAIN_COPY = {
+    selfPerception: {
+      label: "Self-Perception",
+      strength: "you see yourself as capable of what you're working toward, not as an exception or a fluke.",
+      blindspot: "you likely downplay your own capability, crediting luck or timing instead of your own work.",
+      action: "Write down one recent win and name, in one sentence, exactly what you did to cause it. No qualifiers."
+    },
+    communication: {
+      label: "Communication & Visibility",
+      strength: "you speak up and make sure the right people know what you're contributing.",
+      blindspot: "your work is likely going unnoticed because you're not the one naming it out loud.",
+      action: "In your next meeting, say one idea out loud before you've fully polished it."
+    },
+    relationships: {
+      label: "Relationships & Environment",
+      strength: "you surround yourself with people who raise your standards, not just make you comfortable.",
+      blindspot: "your environment is likely reinforcing where you already are, not pulling you forward.",
+      action: "Reach out to one person who's further ahead than you and ask them one direct question."
+    },
+    career: {
+      label: "Career & Ambition",
+      strength: "you're taking clear, consistent action toward a future you can actually name.",
+      blindspot: "you probably know what you want but aren't taking visible steps toward it yet.",
+      action: "Raise your hand for one stretch assignment or opportunity this week, before you feel ready."
+    },
+    permission: {
+      label: "Internal Permission",
+      strength: "you've given yourself permission to want more, without waiting on someone else's approval.",
+      blindspot: "you're likely waiting for someone else to tell you you're ready, instead of deciding for yourself.",
+      action: "Make one decision this week without asking anyone else if it's okay first."
+    }
+  };
+
+  var answers = DOMAINS.map(function (d) { return new Array(d.statements.length).fill(null); });
+  var currentSection = 0;
+
+  var screens = {
+    intro: document.getElementById("screen-intro"),
+    context: document.getElementById("screen-context"),
+    questions: document.getElementById("screen-questions"),
+    email: document.getElementById("screen-email"),
+    results: document.getElementById("screen-results")
+  };
+
+  function showScreen(name) {
+    Object.keys(screens).forEach(function (k) { screens[k].classList.remove("active"); });
+    screens[name].classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  function renderDomainList() {
+    var list = document.getElementById("domainList");
+    list.innerHTML = "";
+    DOMAINS.forEach(function (d, i) {
+      var row = document.createElement("div");
+      row.className = "domain-item";
+      row.innerHTML = "<div class=\"domain-num\">" + (i + 1) + "</div><div class=\"domain-item-text\"><b>" + d.title + "</b><span>" + d.kicker + "</span></div>";
+      list.appendChild(row);
+    });
+  }
+  renderDomainList();
+
+  document.getElementById("btnStart").addEventListener("click", function () {
+    showScreen("context");
+  });
+
+  document.getElementById("btnBeginQuestions").addEventListener("click", function () {
+    currentSection = 0;
+    showScreen("questions");
+    updateProgress();
+    renderSection(0);
+  });
+
+  function updateProgress() {
+    var wrap = document.getElementById("progressWrap");
+    if (currentSection < 0) { wrap.classList.remove("show"); return; }
+    wrap.classList.add("show");
+    var pct = (currentSection / DOMAINS.length) * 100;
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressLabel").textContent = "Domain " + (currentSection + 1) + " of " + DOMAINS.length;
+  }
+
+  function renderSection(idx) {
+    var section = DOMAINS[idx];
+    document.getElementById("qBadge").textContent = "Domain " + (idx + 1) + " of " + DOMAINS.length;
+    document.getElementById("qKicker").textContent = section.kicker;
+    document.getElementById("qTitle").textContent = section.title;
+
+    var container = document.getElementById("qStatements");
+    container.innerHTML = "";
+
+    section.statements.forEach(function (text, sIdx) {
+      var block = document.createElement("div");
+      block.className = "statement-block";
+
+      var p = document.createElement("div");
+      p.className = "statement-text";
+      p.textContent = text;
+      block.appendChild(p);
+
+      var key = document.createElement("div");
+      key.className = "scale-key";
+      key.innerHTML = "<span>Almost Never</span><span>Rarely</span><span>Sometimes</span><span>Often</span><span>Almost Always</span>";
+      block.appendChild(key);
+
+      var dots = document.createElement("div");
+      dots.className = "dots";
+      dots.setAttribute("role", "radiogroup");
+      dots.setAttribute("aria-label", text);
+
+      for (var v = 1; v <= 5; v++) {
+        (function (val) {
+          var dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "dot";
+          dot.textContent = val;
+          dot.setAttribute("role", "radio");
+          dot.setAttribute("aria-checked", answers[idx][sIdx] === val ? "true" : "false");
+          dot.tabIndex = 0;
+          if (answers[idx][sIdx] === val) dot.classList.add("selected");
+          dot.addEventListener("click", function () {
+            answers[idx][sIdx] = val;
+            var siblings = dots.querySelectorAll(".dot");
+            siblings.forEach(function (d) { d.classList.remove("selected"); d.setAttribute("aria-checked", "false"); });
+            dot.classList.add("selected");
+            dot.setAttribute("aria-checked", "true");
+            checkSectionComplete();
+          });
+          dots.appendChild(dot);
+        })(v);
+      }
+
+      block.appendChild(dots);
+      container.appendChild(block);
+    });
+
+    document.getElementById("btnBack").style.visibility = idx === 0 ? "hidden" : "visible";
+    checkSectionComplete();
+  }
+
+  function checkSectionComplete() {
+    var complete = answers[currentSection].every(function (v) { return v !== null; });
+    var btn = document.getElementById("btnNext");
+    if (complete) btn.classList.add("enabled"); else btn.classList.remove("enabled");
+    btn.textContent = currentSection === DOMAINS.length - 1 ? "See Results \u2192" : "Continue \u2192";
+  }
+
+  document.getElementById("btnBack").addEventListener("click", function () {
+    if (currentSection === 0) return;
+    currentSection--;
+    updateProgress();
+    renderSection(currentSection);
+  });
+
+  document.getElementById("btnNext").addEventListener("click", function () {
+    if (!answers[currentSection].every(function (v) { return v !== null; })) return;
+    if (currentSection < DOMAINS.length - 1) {
+      currentSection++;
+      updateProgress();
+      renderSection(currentSection);
+    } else {
+      currentSection = DOMAINS.length;
+      updateProgress();
+      document.getElementById("progressWrap").classList.remove("show");
+      showScreen("email");
+    }
+  });
+
+  function computeScore() {
+    var total = 0;
+    var domainTotals = DOMAINS.map(function (d, idx) {
+      var sTotal = answers[idx].reduce(function (sum, v) { return sum + v; }, 0);
+      total += sTotal;
+      return { key: d.key, label: d.title, total: sTotal };
+    });
+    return { total: total, domainTotals: domainTotals };
+  }
+
+  function getTier(score) {
+    for (var i = 0; i < TIERS.length; i++) {
+      if (score >= TIERS[i].min && score <= TIERS[i].max) return TIERS[i];
+    }
+    return TIERS[TIERS.length - 1];
+  }
+
+  function getBreakdown(domainTotals) {
+    var strongest = domainTotals[0];
+    var weakest = domainTotals[0];
+    domainTotals.forEach(function (d) {
+      if (d.total > strongest.total) strongest = d;
+      if (d.total < weakest.total) weakest = d;
+    });
+    if (strongest.key === weakest.key) return null;
+    return { strongest: strongest, weakest: weakest };
+  }
+
+  function getArchetype(domainTotals) {
+    var sorted = domainTotals.slice().sort(function (a, b) { return a.total - b.total; });
+    var bottomTwo = [sorted[0].key, sorted[1].key].sort();
+
+    var keys = ["silentExpert", "approvalSeeker", "comfortableOvercapper"];
+    for (var i = 0; i < keys.length; i++) {
+      var pair = ARCHETYPES[keys[i]].pair.slice().sort();
+      if (pair[0] === bottomTwo[0] && pair[1] === bottomTwo[1]) {
+        return ARCHETYPES[keys[i]];
+      }
+    }
+    return ARCHETYPES.almostThere;
+  }
+
+  function submitLead(email, score, archetypeTitle, breakdown) {
+    if (!LEAD_ENDPOINT) return Promise.resolve();
+    var payload = { email: email, score: score, archetype: archetypeTitle, source: "invisible-ceiling-audit" };
+    if (breakdown) {
+      payload.strongest_domain = breakdown.strongest.label;
+      payload.weakest_domain = breakdown.weakest.label;
+    }
+    return fetch(LEAD_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload)
+    }).catch(function () {});
+  }
+
+  document.getElementById("emailForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("emailInput");
+    var error = document.getElementById("emailError");
+    var email = input.value.trim();
+    var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (!valid) {
+      error.classList.add("show");
+      return;
+    }
+    error.classList.remove("show");
+
+    var result = computeScore();
+    var tier = getTier(result.total);
+    var archetype = getArchetype(result.domainTotals);
+    var breakdown = getBreakdown(result.domainTotals);
+
+    submitLead(email, result.total, archetype.title, breakdown).then(function () {
+      showResults(result.total, tier, archetype, breakdown);
+    });
+  });
+
+  function showResults(score, tier, archetype, breakdown) {
+    document.getElementById("scoreOut").textContent = score;
+    document.getElementById("tierTag").textContent = tier.title;
+    document.getElementById("archetypeTitle").textContent = archetype.title;
+    document.getElementById("archetypeDesc").textContent = archetype.desc;
+
+    var box = document.getElementById("breakdownBox");
+    if (breakdown) {
+      box.style.display = "";
+      var strengthCopy = DOMAIN_COPY[breakdown.strongest.key];
+      var blindspotCopy = DOMAIN_COPY[breakdown.weakest.key];
+      document.getElementById("strengthSection").textContent = strengthCopy.label;
+      document.getElementById("strengthText").textContent = "You're strong here: " + strengthCopy.strength;
+      document.getElementById("blindspotSection").textContent = blindspotCopy.label;
+      document.getElementById("blindspotText").textContent = "Right now, " + blindspotCopy.blindspot;
+      document.getElementById("actionText").textContent = blindspotCopy.action;
+    } else {
+      box.style.display = "none";
+    }
+
+    showScreen("results");
+  }
+
+  document.getElementById("btnCta").addEventListener("click", function () {
+    window.open(SITE_URL, "_blank");
+  });
+
+  document.getElementById("btnRetake").addEventListener("click", function () {
+    answers = DOMAINS.map(function (d) { return new Array(d.statements.length).fill(null); });
+    currentSection = 0;
+    document.getElementById("emailInput").value = "";
+    updateProgress();
+    document.getElementById("progressWrap").classList.remove("show");
+    showScreen("intro");
+  });
+
+})();
+</script>
+
+</body>
+</html>
