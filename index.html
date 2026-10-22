@@ -855,13 +855,31 @@
     return ARCHETYPES.almostThere;
   }
 
-  function submitLead(email, score, archetypeTitle, breakdown) {
+  function submitLead(email, score, tier, archetype, breakdown, domainTotals) {
     if (!LEAD_ENDPOINT) return Promise.resolve();
-    var payload = { email: email, score: score, archetype: archetypeTitle, source: "invisible-ceiling-audit" };
+    var payload = {
+      _subject: "Audit result: " + archetype.title + " (" + score + "/125)",
+      email: email,
+      score: score + " / 125",
+      tier: tier.title,
+      tier_meaning: tier.desc,
+      archetype: archetype.title,
+      archetype_meaning: archetype.desc
+    };
     if (breakdown) {
+      var strengthCopy = DOMAIN_COPY[breakdown.strongest.key];
+      var blindspotCopy = DOMAIN_COPY[breakdown.weakest.key];
       payload.strongest_domain = breakdown.strongest.label;
+      payload.strength = "You're strong here: " + strengthCopy.strength;
       payload.weakest_domain = breakdown.weakest.label;
+      payload.blindspot = "Right now, " + blindspotCopy.blindspot;
+      payload.try_this_week = blindspotCopy.action;
     }
+    // Per-domain scores, so every lead can be segmented later
+    domainTotals.forEach(function (d) {
+      payload["domain_" + d.key] = d.total + " / 25";
+    });
+    payload.source = "invisible-ceiling-audit";
     return fetch(LEAD_ENDPOINT, {
       method: "POST",
       headers: {
@@ -890,7 +908,7 @@
     var archetype = getArchetype(result.domainTotals);
     var breakdown = getBreakdown(result.domainTotals);
 
-    submitLead(email, result.total, archetype.title, breakdown).then(function () {
+    submitLead(email, result.total, tier, archetype, breakdown, result.domainTotals).then(function () {
       showResults(result.total, tier, archetype, breakdown);
     });
   });
